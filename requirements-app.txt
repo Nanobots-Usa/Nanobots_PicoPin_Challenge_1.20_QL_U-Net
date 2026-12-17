@@ -1,0 +1,3 @@
+# Extra packages for app.py (it also needs everything in requirements.txt)
+-r requirements.txt
+streamlit>=1.50
