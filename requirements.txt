@@ -5,6 +5,7 @@ scipy
 pillow
 pandas
 matplotlib
+streamlit>=1.50     # for the demo app (app.py)
 
 # Only for the Atomap comparison (part D of the notebook, which installs Atomap itself):
 # atomap==0.4.2
