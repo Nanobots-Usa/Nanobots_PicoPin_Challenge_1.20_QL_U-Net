@@ -63,6 +63,19 @@ If the program cannot identify the layers, it says so and gives no distances.
 **Training and evaluation** are in [the notebook](PicoPin_Nanobots_Problem1.20_pipeline.ipynb), written for Google Colab
 with a GPU. It needs the organisers' dataset, which is **not included** here.
 
+## Demo app
+
+A simple app that marks the atoms in an image and shows the distances. It runs on your own computer:
+
+```bash
+pip install -r requirements-app.txt
+streamlit run app.py
+```
+
+Choose a sample or upload an image, then press **Find atoms**. The three samples are synthetic pictures that show how
+the app works. They are not a test of accuracy: on the clean sample, the vdW gap reads about 4 pm too high. The results
+above come from the 150 test images.
+
 ## Is the score real?
 
 | Check | Result |
