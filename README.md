@@ -65,7 +65,10 @@ with a GPU. It needs the organisers' dataset, which is **not included** here.
 
 ## Demo app
 
-A simple app that marks the atoms in an image and shows the distances. It runs on your own computer:
+**[Open the PicoPin app](https://picopin-nanobots.streamlit.app)**: nothing to install. If it is asleep, click the button to
+wake it up.
+
+The app marks the atoms in an image and shows the distances. To run it on your own computer:
 
 ```bash
 pip install -r requirements-app.txt
