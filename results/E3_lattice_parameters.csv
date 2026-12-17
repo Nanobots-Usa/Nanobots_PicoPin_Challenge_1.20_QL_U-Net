@@ -1,0 +1,17 @@
+method,images,lattice parameter,true (A),measured (A),error per image (pm),relative error,image measurements
+PicoPin (offset),clean,a,3.971,3.972,+0.03 ± 0.13,0.0259 %,45
+PicoPin (offset),clean,c,27.198,27.198,+0.00 ± 0.99,0.0285 %,45
+PicoPin (offset),noisy,a,3.976,3.976,-0.03 ± 0.23,0.0452 %,405
+PicoPin (offset),noisy,c,27.204,27.206,+0.21 ± 2.29,0.0661 %,405
+PicoPin ensemble,clean,a,3.971,3.972,+0.03 ± 0.13,0.0256 %,15
+PicoPin ensemble,clean,c,27.198,27.198,+0.00 ± 1.00,0.0278 %,15
+PicoPin ensemble,noisy,a,3.976,3.976,-0.03 ± 0.23,0.0450 %,135
+PicoPin ensemble,noisy,c,27.204,27.206,+0.21 ± 2.27,0.0654 %,135
+Baseline (heatmap only),clean,a,3.971,3.972,+0.04 ± 0.16,0.0326 %,45
+Baseline (heatmap only),clean,c,27.198,27.199,+0.03 ± 1.43,0.0410 %,45
+Baseline (heatmap only),noisy,a,3.976,3.976,-0.02 ± 0.27,0.0520 %,405
+Baseline (heatmap only),noisy,c,27.204,27.207,+0.29 ± 2.62,0.0760 %,405
+Atomap 2D Gaussian,clean,a,3.969,3.971,+0.14 ± 0.27,0.0655 %,10
+Atomap 2D Gaussian,clean,c,27.249,27.294,+4.53 ± 3.44,0.1796 %,10
+Atomap 2D Gaussian,noisy,a,3.976,3.977,+0.13 ± 1.06,0.1548 %,118
+Atomap 2D Gaussian,noisy,c,27.195,27.235,+3.98 ± 26.91,0.4832 %,118

@@ -1,0 +1,11 @@
+# Python 3.10 or newer
+torch>=2.5          # 2.5+ is needed to load the model file safely (torch.serialization.safe_globals)
+numpy
+scipy
+pillow
+pandas
+matplotlib
+
+# Only for the Atomap comparison (part D of the notebook, which installs Atomap itself):
+# atomap==0.4.2
+# hyperspy==2.6.0

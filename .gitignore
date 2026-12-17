@@ -1,0 +1,24 @@
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.claude/
+
+# data that must not be published (the dataset belongs to the organisers)
+organisers/
+project/
+real data*/
+real_STO/
+*.dm3
+*.dm4
+*.tif
+*.tiff
+
+# working files
+checkpoint.pt
+*.zip
+*.log
+_verification/
+picopin_output/
+.env

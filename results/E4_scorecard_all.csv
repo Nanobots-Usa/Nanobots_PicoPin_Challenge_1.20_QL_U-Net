@@ -1,0 +1,25 @@
+,value,95% CI low,95% CI high,seed-to-seed SD
+Precision (%),100.0,100.0,100.0,0.0
+Recall (%),100.0,100.0,100.0,0.0
+F1 (%),100.0,100.0,100.0,0.0
+Within 1 pm (%),49.605,46.012,52.93,0.281
+Within 2 pm (%),83.748,80.958,86.358,0.515
+Within 5 pm (%),99.136,98.733,99.501,0.026
+Position MAE (pm),1.255,1.172,1.344,0.013
+Position RMSE (pm),1.592,1.476,1.713,0.022
+in-plane spacing bias (pm),-0.018,-0.049,0.01,0.001
+in-plane spacing SD (pm),0.91,0.841,0.979,0.018
+in-plane spacing RMSE (pm),0.91,0.841,0.979,0.018
+Se_outer–In spacing bias (pm),0.008,-0.017,0.035,0.013
+Se_outer–In spacing SD (pm),0.779,0.72,0.838,0.023
+Se_outer–In spacing RMSE (pm),0.779,0.72,0.838,0.023
+In–Se_center spacing bias (pm),0.029,-0.004,0.064,0.018
+In–Se_center spacing SD (pm),0.833,0.754,0.917,0.029
+In–Se_center spacing RMSE (pm),0.834,0.754,0.918,0.029
+vdW gap spacing bias (pm),-0.007,-0.048,0.036,0.022
+vdW gap spacing SD (pm),0.942,0.857,1.024,0.033
+vdW gap spacing RMSE (pm),0.942,0.857,1.024,0.033
+Lattice a bias (pm),-0.023,-0.059,0.01,0.001
+Lattice a RMSE (pm),0.227,0.195,0.257,0.003
+Lattice c bias (pm),0.191,-0.13,0.538,0.057
+Lattice c RMSE (pm),2.198,1.943,2.436,0.046

@@ -1,0 +1,17 @@
+,PicoPin (offset),PicoPin ensemble,Baseline (heatmap only),Baseline ensemble,Atomap centre of mass,Atomap 2D Gaussian
+True columns scored,"36,357","12,119","36,357","12,119","12,119","12,119"
+Found (TP) / missed (FN) / false (FP),"36,357 / 0 / 0","12,119 / 0 / 0","36,357 / 0 / 0","12,119 / 0 / 0","10,537 / 1,582 / 282","10,608 / 1,511 / 205"
+Precision (%),100.00,100.00,100.00,100.00,97.39,98.10
+Recall = detection rate (%),100.00,100.00,100.00,100.00,86.95,87.53
+F1 score (%),100.00,100.00,100.00,100.00,91.87,92.52
+Jaccard index TP/(TP+FN+FP) (%),100.00,100.00,100.00,100.00,84.97,86.08
+Matched within 1 pm (% of true columns),46.4,47.8,40.0,41.5,0.4,2.8
+Matched within 2 pm (% of true columns),82.2,83.1,78.7,79.7,1.5,10.0
+Matched within 5 pm (% of true columns),99.0,99.2,98.9,99.0,9.3,38.0
+Matched within 10 pm (% of true columns),100.0,100.0,100.0,100.0,30.7,65.1
+Position bias x / y (pm),+0.09 / -0.00,+0.09 / -0.00,+0.14 / +0.01,+0.14 / +0.01,+0.09 / +0.05,+0.11 / +0.06
+Position MAE (pm),1.32,1.29,1.44,1.40,14.86,8.10
+Position RMSE (pm),1.65,1.62,1.77,1.73,17.51,10.98
+Position MSE (pm²),2.74,2.62,3.14,2.98,306.63,120.51
+Position RMSE (pixels),0.167,0.163,0.179,0.174,1.766,1.107
+Position median / 95th pct / max (pm),1.06 / 3.27 / 12.03,1.04 / 3.18 / 11.30,1.19 / 3.43 / 12.76,1.16 / 3.35 / 11.10,12.94 / 33.50 / 49.99,5.79 / 23.89 / 50.00
