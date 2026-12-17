@@ -63,6 +63,9 @@ p.pp-sub {font-size: 1.35rem; color: #A9BACF; margin: .3rem 0 1rem;}
 .pp-card .k {font-size: 1.02rem; color: #A9BACF;}
 .pp-card .v {font-size: 2.5rem; font-weight: 700; color: #2DD4BF; line-height: 1.25; white-space: nowrap;}
 .pp-card .v small {font-size: 1.2rem; font-weight: 500; color: #A9BACF; margin-left: .3rem;}
+.pp-card .sd {font-size: 1.05rem; line-height: 1.5; color: #A9BACF; margin: .1rem 0 .6rem; padding-bottom: .6rem;
+              border-bottom: 1px solid #22344F;}
+.pp-card .sd b {color: #FFFFFF;}
 .pp-card .s {font-size: 1rem; line-height: 1.45; color: #D3DEEB;}
 .pp-card.gap {border-color: #8A6420;}
 .pp-card.gap .v {color: #F5A524;}
@@ -278,11 +281,15 @@ def spacings(r):
             ("vdW gap", get("vdw", 4), "The wider space between two sheets, which are held together only weakly.", True)]
 
 
-def result_cards(r):
+def result_cards(r, spread=False):
+    """Cards of one image. spread=True adds the standard deviation and the number of pairs under each average."""
+    line = lambda v: (f'<div class="sd">Spread (SD): <b>{np.std(v) * 100:.1f} pm</b><br>{len(v)} pairs measured</div>'
+                      if spread and v else "")
     near = int((~r["inside"]).sum())
     atoms = ("Atoms found", len(r["cols"]), "", "Each one is a column of atoms seen from above. "
              f"Too close to the edge to use for distances: {near}.", False)
-    cards([atoms] + ([(n, f"{np.mean(v):.2f}" if v else "–", "Å" if v else "", s, g) for n, v, s, g in spacings(r)]
+    cards([atoms] + ([(n, f"{np.mean(v):.2f}" if v else "–", "Å" if v else "", line(v) + s, g)
+                      for n, v, s, g in spacings(r)]
                      if r["layers"] else []))
 
 
@@ -305,6 +312,8 @@ def wrong_scale(r):
 
 WRONG_SCALE = ("These distances do not look like β-In₂Se₃ (its in-plane spacing is about 3.45 Å). The pixel size may be wrong "
                "for this file, or it is another material. Please check before using the numbers.")
+SPREAD_NOTE = ("The spread shows how much the single distances differ in this image. It is not the error of PicoPin: "
+               "the true positions in your image are not known.")
 NO_LAYERS = ("The layers of the crystal could not be identified in this image, so no distances or atom types are given. "
              "First check the pixel size: it must be the size of one pixel of this exact file. A screenshot or a resized "
              "picture has a different pixel size from the original image.")
@@ -382,7 +391,9 @@ with tab_run:
             note("No atoms were found in this image. Please check the image and the pixel size.")
         else:
             st.subheader("Measured in this image")
-            result_cards(result)
+            result_cards(result, spread=True)
+            if result["layers"] is not None:
+                st.caption(SPREAD_NOTE)
             if result["layers"] is None:
                 note(NO_LAYERS)
             elif wrong_scale(result):
@@ -429,8 +440,7 @@ with tab_results:
             put("\n".join(["| Distance | Average | Spread (SD) | Pairs measured |", "|---|---|---|---|"] + rows))
             kinds = [f"| {SITES.get(s, UNKNOWN)[0]} | {n} |" for s, n in type_counts(result)]
             put("\n".join(["| Atom type, from its layer | Atom columns |", "|---|---|"] + kinds))
-            put("The spread shows how much the single distances differ in this image. It is not the error of PicoPin: "
-                "the true positions in your image are not known.")
+            put(SPREAD_NOTE)
     st.divider()
     st.header("How accurate is PicoPin? Test on 150 images")
     res = section("Results")
