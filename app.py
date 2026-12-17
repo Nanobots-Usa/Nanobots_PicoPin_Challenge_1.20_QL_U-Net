@@ -1,7 +1,7 @@
 """
 app.py - a simple web page for PicoPin.
 
-    pip install -r requirements-app.txt
+    pip install -r requirements.txt
     streamlit run app.py
 
 The science is in predict.py; this file only shows it. The texts and numbers of the tabs are read from README.md.
@@ -45,7 +45,7 @@ HONEST = ("Tested on simulated β-In₂Se₃ images only. We have not shown that
 CSS = """
 <style>
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color: #A9BACF; font-size: 1rem; opacity: 1;}
-.block-container {max-width: 1260px; padding: 1.6rem 2rem 4rem;}
+.block-container {max-width: 1260px; padding: 5rem 2rem 4rem;}
 h1.pp-title {font-size: 3.4rem; font-weight: 750; letter-spacing: -.02em; line-height: 1.05; padding: 0; margin: 0;}
 p.pp-sub {font-size: 1.35rem; color: #A9BACF; margin: .3rem 0 1rem;}
 .pp-steps {display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem;}
@@ -324,7 +324,7 @@ st.set_page_config(page_title="PicoPin", layout="wide", initial_sidebar_state="e
 put(CSS)
 
 with st.sidebar:
-    st.header("Your image")
+    st.header("Upload image")
     choice = st.selectbox("Pick a sample", list(SAMPLES), help="Drawn by a computer formula. Not microscope images.")
     upload = st.file_uploader("Or upload an image (.tif, .png, .jpg, .npy)")
     px = st.number_input("Pixel size (angstrom per pixel)", min_value=0.001, max_value=10.0, value=0.099172, step=0.001,
