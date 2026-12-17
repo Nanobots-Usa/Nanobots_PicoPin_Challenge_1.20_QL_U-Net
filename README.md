@@ -124,7 +124,7 @@ requirements.txt                              Python packages
 - **Starting code:** `QL_unet.py` is adapted from the organisers' `STO_unet.py`. The changes are listed at the top of the file.
 - **Atomap**, used for comparison: M. Nord et al., *Advanced Structural and Chemical Imaging* 3, 9 (2017),
   [doi:10.1186/s40679-017-0042-5](https://doi.org/10.1186/s40679-017-0042-5).
-- **AI assistance:** Claude was used for code review, cleanup and documentation.
+- **AI assistance:** Claude was used for code review, cleanup and documentation, and to write `predict.py` and the demo app.
 
 ## Team
 
