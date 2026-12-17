@@ -79,6 +79,9 @@ Choose a sample or upload an image, then press **Find atoms**. The three samples
 the app works. They are not a test of accuracy: on the clean sample, the vdW gap reads about 4 pm too high. The results
 above come from the 150 test images.
 
+The app colours the atoms as In, outer Se or middle Se. The networks do not recognise elements: the type comes from the
+atom's place in the five-layer sheet (Se, In, Se, In, Se), so it is right only for β-In₂Se₃.
+
 ## Is the score real?
 
 | Check | Result |

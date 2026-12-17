@@ -18,6 +18,7 @@ import numpy as np
 import streamlit as st
 import torch
 from PIL import Image, ImageDraw
+from scipy import ndimage
 
 import predict as pp
 
@@ -29,6 +30,13 @@ SAMPLES = {
     "Synthetic 3: noisy": "synthetic_3_noisy.png",
 }
 TEAL, AMBER, NAVY = (45, 212, 191), (245, 165, 36), (10, 20, 36)
+# name, colour and marker of each atom type (the same three groups and marker shapes as in the notebook)
+SITES = {"In": ("In (indium)", (255, 92, 122), "circle"),
+         "Se_outer": ("Se, outer layers", (45, 212, 191), "square"),
+         "Se_center": ("Se, middle layer", (178, 148, 255), "triangle")}
+UNKNOWN = ("type not identified", (205, 216, 230), "circle")
+SITE_NOTE = ("The AI finds where the atoms are, not which element they are. The colours come from each atom's place in the "
+             "five-layer sheet (Se, In, Se, In, Se), so they are right only if the crystal is β-In₂Se₃.")
 SPLIT_A = 1.6              # out-of-plane spacings below / above this are the short / long step inside a sheet
 MAX_SIDE = 1536            # larger images (at the model's pixel size) would need too much memory
 HONEST = ("Tested on simulated β-In₂Se₃ images only. We have not shown that PicoPin works on real images "
@@ -122,6 +130,33 @@ def open_image(name, data):
             raise Problem("This file could not be read as an image. Please use a .tif, .png, .jpg or .npy file.") from None
 
 
+def find_sites(image, xy, px, layers):
+    """Atom type of every column from its place in the sheet Se-In-Se-In-Se, counted from the vdW gaps ("" = unknown).
+    This assumes beta-In2Se3. As a check, the In columns must be brighter than the Se columns, or no type is given."""
+    none = np.full(len(xy), "", dtype=object)
+    if not layers:
+        return none
+    order = ["Se_outer", "In", "Se_center", "In", "Se_outer"]
+    sheets = np.split(np.arange(len(layers["centres"])), np.nonzero(layers["vdw"])[0] + 1)
+    of_layer = [""] * len(layers["centres"])
+    for i, sheet in enumerate(sheets):
+        first, last = i == 0, i == len(sheets) - 1
+        if len(sheet) > 5 or (len(sheet) < 5 and not (first or last)):
+            continue                                              # not a five-layer sheet
+        names = order[-len(sheet):] if first else order[:len(sheet)]     # a sheet cut off by the image: count from its gap
+        for k, s in zip(sheet, names):
+            of_layer[k] = s
+    away = np.abs((xy @ np.asarray(layers["n"]))[:, None] - np.asarray(layers["centres"])[None]) * px
+    near = away.argmin(1)
+    sites = np.array([of_layer[k] if away[i, k] < 0.5 else "" for i, k in enumerate(near)], dtype=object)
+    smooth = ndimage.gaussian_filter(image, 0.25 / px)
+    light = ndimage.map_coordinates(smooth, [xy[:, 1], xy[:, 0]], order=1, mode="nearest")
+    is_in, is_se = sites == "In", np.isin(sites, ["Se_outer", "Se_center"])
+    if not is_in.any() or not is_se.any() or np.median(light[is_in]) <= np.median(light[is_se]):
+        return none
+    return sites
+
+
 def analyse(image, px):
     """The same steps as main() in predict.py."""
     bundle, nets, dev = models()
@@ -140,7 +175,7 @@ def analyse(image, px):
     keep = np.nonzero(inside)[0]
     layers = pp.find_layers(xy[keep], px)
     pairs = pp.find_distances(xy[keep], px, layers) if layers else []
-    return dict(cols=cols, inside=inside, keep=keep, layers=layers, pairs=pairs)
+    return dict(cols=cols, inside=inside, keep=keep, layers=layers, pairs=pairs, sites=find_sites(image, xy, px, layers))
 
 
 def to_csv(header, rows):
@@ -153,9 +188,10 @@ def to_csv(header, rows):
 
 def positions_csv(r, px):
     layer_of = {int(i): int(k) + 1 for i, k in zip(r["keep"], r["layers"]["lid"])} if r["layers"] else {}
-    return to_csv(["column", "x_px", "y_px", "x_A", "y_A", "confidence", "near_edge", "layer"],
+    return to_csv(["column", "x_px", "y_px", "x_A", "y_A", "confidence", "near_edge", "layer",
+                   "type_from_layer"],
                   [[i + 1, f"{x:.4f}", f"{y:.4f}", f"{x * px:.4f}", f"{y * px:.4f}", f"{s:.3f}",
-                    int(not r["inside"][i]), layer_of.get(i, "")] for i, (x, y, s) in enumerate(r["cols"])])
+                    int(not r["inside"][i]), layer_of.get(i, ""), r["sites"][i]] for i, (x, y, s) in enumerate(r["cols"])])
 
 
 def distances_csv(r):
@@ -188,18 +224,23 @@ def marked_picture(image, r, px, show_layers, show_gaps):
             for k in np.nonzero(L["vdw"])[0]:
                 rim = 0.22 * (c[k + 1] - c[k])
                 a, b = ends(c[k] + rim), ends(c[k + 1] - rim)
-                draw.polygon([a[0], a[1], b[1], b[0]], fill=AMBER + (190,))
+                draw.polygon([a[0], a[1], b[1], b[0]], fill=AMBER + (120,))
         if show_layers:
             for s in c:
-                draw.line(ends(s), fill=TEAL + (150,), width=3)
+                draw.line(ends(s), fill=(169, 186, 207, 120), width=2)
     rad = float(np.clip(0.27 / px * f, 2.5, 13))
-    for (x, y, _), ok in zip(r["cols"], r["inside"]):
+    for (x, y, _), ok, site in zip(r["cols"], r["inside"], r["sites"]):
         cx, cy = at((x, y))
-        box = (cx - rad, cy - rad, cx + rad, cy + rad)
-        if ok:
-            draw.ellipse(box, fill=TEAL + (255,), outline=NAVY + (255,), width=2)
+        _, colour, shape = SITES.get(site, UNKNOWN)
+        style = dict(fill=colour + (255,), outline=NAVY + (255,), width=2) if ok else dict(outline=colour + (255,), width=4)
+        if shape == "square":
+            q = rad * 0.9
+            draw.rectangle((cx - q, cy - q, cx + q, cy + q), **style)
+        elif shape == "triangle":
+            q = rad * 1.2
+            draw.polygon([(cx, cy - q), (cx + q, cy + 0.8 * q), (cx - q, cy + 0.8 * q)], **style)
         else:
-            draw.ellipse(box, outline=TEAL + (255,), width=4)
+            draw.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), **style)
     return Image.alpha_composite(pic.convert("RGBA"), over).convert("RGB")
 
 
@@ -226,23 +267,47 @@ def cards(items):
         f'<div class="s">{s}</div></div>' for k, v, u, s, gap in items) + "</div>")
 
 
+def spacings(r):
+    """(name, values in angstrom, sentence, is_gap) of the four distances of this image."""
+    get = lambda kind, col, ok=lambda a: True: [p[col] for p in r["pairs"] if p[0] == kind and ok(p[4])]
+    return [("In-plane spacing", get("in", 3), "Average distance between neighbours in the same layer.", False),
+            ("Short layer step", get("out", 4, lambda a: a < SPLIT_A),
+             "Out-of-plane spacing between the layers that sit closest together.", False),
+            ("Long layer step", get("out", 4, lambda a: a >= SPLIT_A),
+             "Out-of-plane spacing between the layers deeper inside a sheet.", False),
+            ("vdW gap", get("vdw", 4), "The wider space between two sheets, which are held together only weakly.", True)]
+
+
 def result_cards(r):
     near = int((~r["inside"]).sum())
     atoms = ("Atoms found", len(r["cols"]), "", "Each one is a column of atoms seen from above. "
              f"Too close to the edge to use for distances: {near}.", False)
-    if not r["layers"]:
-        return cards([atoms])
-    get = lambda kind, col, ok=lambda a: True: [p[col] for p in r["pairs"] if p[0] == kind and ok(p[4])]
-    show = lambda v: (f"{np.mean(v):.2f}", "Å") if v else ("–", "")
-    cards([
-        atoms,
-        ("In-plane spacing", *show(get("in", 3)), "Average distance between neighbours in the same layer.", False),
-        ("Short layer step", *show(get("out", 4, lambda a: a < SPLIT_A)),
-         "Out-of-plane spacing between the layers that sit closest together.", False),
-        ("Long layer step", *show(get("out", 4, lambda a: a >= SPLIT_A)),
-         "Out-of-plane spacing between the layers deeper inside a sheet.", False),
-        ("vdW gap", *show(get("vdw", 4)), "The wider space between two sheets, which are held together only weakly.", True),
-    ])
+    cards([atoms] + ([(n, f"{np.mean(v):.2f}" if v else "–", "Å" if v else "", s, g) for n, v, s, g in spacings(r)]
+                     if r["layers"] else []))
+
+
+def type_counts(r):
+    """[(type, number of columns)], with the columns of unknown type last."""
+    return [(s, int((r["sites"] == s).sum())) for s in [*SITES, ""] if (r["sites"] == s).any()]
+
+
+def swatch(site):
+    _, (a, b, c), shape = SITES.get(site, UNKNOWN)
+    look = {"circle": "", "square": "border-radius:2px;", "triangle": "border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);"}
+    return f'<i style="background:rgb({a},{b},{c});{look[shape]}"></i>'
+
+
+def wrong_scale(r):
+    """True if the in-plane spacing is far from beta-In2Se3 (3.45 A; 3.37 to 3.53 A in the simulated images)."""
+    inplane = spacings(r)[0][1]
+    return bool(inplane) and abs(np.mean(inplane) - 3.45) > 0.15
+
+
+WRONG_SCALE = ("These distances do not look like β-In₂Se₃ (its in-plane spacing is about 3.45 Å). The pixel size may be wrong "
+               "for this file, or it is another material. Please check before using the numbers.")
+NO_LAYERS = ("The layers of the crystal could not be identified in this image, so no distances or atom types are given. "
+             "First check the pixel size: it must be the size of one pixel of this exact file. A screenshot or a resized "
+             "picture has a different pixel size from the original image.")
 
 
 # ------------------------------------------------------------------------------------------------ the page
@@ -298,25 +363,32 @@ with tab_run:
                 st.subheader("Atoms found")
                 st.markdown("No result for this image." if failed else "Press **Find atoms** on the left to start.")
             else:
-                st.subheader("Atoms found")
+                st.subheader(f"Atoms found: {len(result['cols'])}")
                 spot = st.empty()
                 has = result["layers"] is not None
                 a, b = st.columns(2)
                 show_layers = a.toggle("Show layers", value=True, disabled=not has)
                 show_gaps = b.toggle("Show vdW gaps", value=True, disabled=not has)
                 spot.image(marked_picture(image, result, px, show_layers, show_gaps), width="stretch")
-                legend = ('<i style="background:#2DD4BF"></i>atom', '<i style="border:2px solid #2DD4BF"></i>atom at the edge')
+                legend = [f"{swatch(s)}{SITES.get(s, UNKNOWN)[0]}: {n}" for s, n in type_counts(result)]
+                if not result["inside"].all():
+                    legend.append('<i style="border:2px solid #CDD8E6"></i>outline only: atom at the edge')
                 if has and show_gaps:
-                    legend += ('<i style="background:#F5A524;border-radius:3px"></i>vdW gap',)
+                    legend.append('<i style="background:#F5A524;border-radius:3px"></i>vdW gap')
                 put('<div class="pp-legend">' + "".join(f"<span>{s}</span>" for s in legend) + "</div>")
 
     if result is not None:
         if len(result["cols"]) == 0:
             note("No atoms were found in this image. Please check the image and the pixel size.")
         else:
+            st.subheader("Measured in this image")
             result_cards(result)
             if result["layers"] is None:
-                note("The layers of the crystal could not be identified in this image, so no distances are reported.")
+                note(NO_LAYERS)
+            elif wrong_scale(result):
+                st.warning(WRONG_SCALE)
+            elif (result["sites"] != "").any():
+                note(SITE_NOTE)
             stem = Path(name).stem
             a, b, _ = st.columns([1, 1, 1])
             a.download_button("Download positions (CSV)", positions_csv(result, px), f"{stem}_positions.csv", "text/csv",
@@ -340,7 +412,27 @@ with tab_how:
     put("\n".join(ln for ln in how.splitlines() if not ln.startswith("|")))
 
 with tab_results:
-    st.header("Results on simulated test images")
+    st.header("This image")
+    if result is None:
+        note("No result yet. Press Find atoms on the left to analyse your image.")
+    elif len(result["cols"]) == 0:
+        note("No atoms were found in this image.")
+    else:
+        put(f"**{html.escape(upload.name if upload else choice)}**")
+        result_cards(result)
+        if result["layers"] is None:
+            note(NO_LAYERS)
+        else:
+            if wrong_scale(result):
+                st.warning(WRONG_SCALE)
+            rows = [f"| {n} | {np.mean(v):.3f} Å | {np.std(v) * 100:.1f} pm | {len(v)} |" for n, v, _, _ in spacings(result) if v]
+            put("\n".join(["| Distance | Average | Spread (SD) | Pairs measured |", "|---|---|---|---|"] + rows))
+            kinds = [f"| {SITES.get(s, UNKNOWN)[0]} | {n} |" for s, n in type_counts(result)]
+            put("\n".join(["| Atom type, from its layer | Atom columns |", "|---|---|"] + kinds))
+            put("The spread shows how much the single distances differ in this image. It is not the error of PicoPin: "
+                "the true positions in your image are not known.")
+    st.divider()
+    st.header("How accurate is PicoPin? Test on 150 images")
     res = section("Results")
     best = next(iter(table_rows(res)), None)
     if best and len(best) >= 5:
@@ -348,7 +440,7 @@ with tab_results:
                ("False columns", best[2], "", "Atoms that PicoPin reported but that were not there.", False),
                ("Mean error", best[3], "", "Average distance between the found and the true position.", False),
                ("RMSE", best[4], "", "Like the mean error, but large mistakes count more.", False)])
-    note("These numbers are for the simulated test images. They do not tell how accurate PicoPin is on an image you upload.")
+    note("These numbers are always the same. They come from our 150 simulated test images, not from the image you chose.")
     put(res)
     st.header("Is the score real?")
     put(section("Is the score real?"))
