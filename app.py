@@ -458,7 +458,7 @@ with tab_results:
 with tab_about:
     intro = re.search(r"^### (.+?)\n\n(.+?)\n\n(.+?)\n\n## ", README, re.S | re.M)
     if intro:
-        put(intro[3])
+        put(re.sub(r"\[([^\]]+)\]\((?!https?:)[^)]+\)", r"\1", intro[3]))
         put(intro[2].replace("\n", "<br>"))
     st.header("Limitations")
     put(section("Limitations"))
