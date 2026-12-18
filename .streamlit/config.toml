@@ -7,7 +7,6 @@ textColor = "#E9F0F8"
 baseFontSize = 18
 
 [server]
-address = "localhost"        # only this computer can open the app; remove this line to publish it
 maxUploadSize = 50
 showEmailPrompt = false
 
