@@ -25,6 +25,15 @@ and the distances between them, including the gap between the layers.
 
 \* Correct on average only: single gaps are off by 11.3 pm on average, against 0.63 pm for PicoPin.
 
+**Error of each distance, mean ± standard deviation (pm):**
+
+| Distance | PicoPin ensemble | U-Net ensemble (baseline) | Atomap, 2D Gaussian | Atomap, centre of mass |
+|---|---|---|---|---|
+| In-plane | **-0.02 ± 0.86** | -0.01 ± 0.95 | +0.10 ± 8.81 | -0.04 ± 15.64 |
+| Out-of-plane, outer Se to In | **+0.01 ± 0.73** | -0.04 ± 0.81 | -3.56 ± 8.95 | -0.47 ± 15.58 |
+| Out-of-plane, In to middle Se | **+0.03 ± 0.78** | +0.04 ± 0.87 | +1.34 ± 10.86 | +0.83 ± 17.19 |
+| vdW gap | **-0.01 ± 0.89** | +0.09 ± 0.97 | +5.73 ± 10.17 | -0.20 ± 15.11 |
+
 1 pm (picometre) is 0.01 Å; one image pixel is 9.9 pm. Errors are for the columns each method found.
 **Atomic columns within 0.8 Å of the image edge are not scored.** All tables are in [`results/`](results).
 
