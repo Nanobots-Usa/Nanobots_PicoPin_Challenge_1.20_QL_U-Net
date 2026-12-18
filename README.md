@@ -1,5 +1,5 @@
 # PicoPin
-### Finding every atom column in a STEM image, to about one hundredth of an angstrom
+### PicoPin: Bias-Free, Sub-Pixel Atom-Column Localization for Picometre Distance Measurement in Quintuple-Layer In₂Se₃
 
 **Team Nanobots · Machine Learning for Microscopy Hackathon 3 · Challenge 1.20**
 Oklahoma State University
