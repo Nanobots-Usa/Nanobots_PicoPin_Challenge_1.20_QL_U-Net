@@ -149,6 +149,25 @@ THIRD_PARTY_LICENSE.txt                       license of the code that QL_unet.p
 
 ## Team
 
-| Team | University |
+## Team
+
+**Team Nanobots**, Oklahoma State University
+
+| Name | Role |
 |---|---|
-| Nanobots | Oklahoma State University |
+| Vikas Reddy Paduri | Team member |
+| Ramji Subedi | Team member |
+| Sasidhar Dimmiti | Team member |
+| Kleo Pulin | Team member |
+| Naba Batuel | Team member |
+| Karishma Begum | Research Associate, site coordinator |
+| Dr. Ritesh Sachan | Principal Investigator |
+
+## Contact
+
+Interested in PicoPin, in using it on your own images, or in working with us? We would be glad to hear from you:
+
+- **Dr. Ritesh Sachan**, Oklahoma State University: [rsachan@okstate.edu](mailto:rsachan@okstate.edu)
+- **Vikas Reddy Paduri**: [vpaduri@okstate.edu](mailto:vpaduri@okstate.edu)
+
+You can also [open an issue](../../issues) in this repository.
